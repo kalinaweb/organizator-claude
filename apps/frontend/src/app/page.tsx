@@ -57,7 +57,11 @@ export default function Home() {
   return (
     <ProtectedRoute>
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>        
-        <TopAppBar />
+        <TopAppBar 
+          menuButton={isMobile} 
+          onMenuClick={() => setMobileOpen(true)}
+          menuOpen={mobileOpen}
+        />
 
         <Box sx={{ display: 'flex', flexGrow: 1, overflow: 'hidden' }}>
           {/* Sidebar */}

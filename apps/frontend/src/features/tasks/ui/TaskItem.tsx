@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Checkbox, Typography, IconButton, TextField, Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
+import { Box, Checkbox, Typography, IconButton, TextField, Dialog, DialogTitle, DialogContent, DialogActions, Button, useTheme, useMediaQuery } from '@mui/material';
 import { Delete, Edit } from '@mui/icons-material';
 import { useState, useRef, useEffect } from 'react';
 import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
@@ -15,6 +15,8 @@ interface TaskItemProps {
 }
 
 export const TaskItem = ({ task, listId, onToggle, onUpdate, onDelete }: TaskItemProps) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description || '');
@@ -73,25 +75,25 @@ export const TaskItem = ({ task, listId, onToggle, onUpdate, onDelete }: TaskIte
       <Box
         ref={ref}
         data-order={task.order}
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.5,
-          p: 1.5,
-          borderRadius: 2,
-          bgcolor: 'background.paper',
-          border: '1px solid',
-          borderColor: 'divider',
-          transition: 'all 0.2s ease',
-          opacity: isDragging ? 0.5 : 1,
-          cursor: 'grab',
-          '&:active': { cursor: 'grabbing' },
-          '&:hover': {
-            bgcolor: 'action.hover',
-            borderColor: 'action.focus',
-            boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.04)',
-          },
-        }}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: isMobile ? 1 : 1.5,
+            p: isMobile ? 1 : 1.5,
+            borderRadius: isMobile ? 1.5 : 2,
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            transition: 'all 0.2s ease',
+            opacity: isDragging ? 0.5 : 1,
+            cursor: 'grab',
+            '&:active': { cursor: 'grabbing' },
+            '&:hover': {
+              bgcolor: 'action.hover',
+              borderColor: 'action.focus',
+              boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.04)',
+            },
+          }}
       >
         <Checkbox
           checked={task.completed}
@@ -113,7 +115,7 @@ export const TaskItem = ({ task, listId, onToggle, onUpdate, onDelete }: TaskIte
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               fontWeight: 500,
-              fontSize: '0.9375rem',
+              fontSize: isMobile ? '0.875rem' : '0.9375rem',
             }}
           >
             {task.title}
@@ -125,7 +127,7 @@ export const TaskItem = ({ task, listId, onToggle, onUpdate, onDelete }: TaskIte
                 display: 'block',
                 color: 'text.secondary',
                 mt: 0.5,
-                fontSize: '0.8125rem',
+                fontSize: isMobile ? '0.75rem' : '0.8125rem',
               }}
             >
               {task.description}
@@ -140,7 +142,14 @@ export const TaskItem = ({ task, listId, onToggle, onUpdate, onDelete }: TaskIte
         </IconButton>
       </Box>
 
-      <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth
+        PaperProps={{
+          sx: {
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+          },
+        }}
+      >
         <DialogTitle>Редактировать задачу</DialogTitle>
         <DialogContent>
           <TextField

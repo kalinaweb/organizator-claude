@@ -28,7 +28,37 @@ body {
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  -moz-osx-smoothing: grayscale;
   background: var(--color-background);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;  
+}
+
+.hamburger span.line {
+  display: block;
+  height: 3px;
+  width: 24px;
+  background-color: currentColor;
+  border-radius: 2px;
+  transition: 0.3s ease;
+}
+
+.hamburger.active span.line:nth-child(1) {
+  transform: translateY(7px) rotate(-45deg);
+}
+
+.hamburger.active span.line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.hamburger.active span.line:nth-child(3) {
+  transform: translateY(-7px) rotate(45deg);
+}
+
+

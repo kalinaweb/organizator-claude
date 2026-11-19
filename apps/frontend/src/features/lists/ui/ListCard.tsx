@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardHeader, CardContent, IconButton, Box, TextField, Button, Typography, ButtonGroup,InputBase  } from '@mui/material';
+import { Card, CardHeader, CardContent, IconButton, Box, TextField, Button, Typography, ButtonGroup,InputBase, useTheme, useMediaQuery } from '@mui/material';
 import { Delete, Edit, Add } from '@mui/icons-material';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
@@ -18,6 +18,8 @@ interface ListCardProps {
 }
 
 export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetchSourceList, onRegisterTaskRefetch }: ListCardProps) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { tasks, createTask, updateTask, deleteTask, toggleTask, reorderTask, resortTasks, refetch } = useTasks(list.id);
 
   const sortedTasks = useMemo(() => [...tasks].sort((a, b) => a.order - b.order), [tasks]);
@@ -156,8 +158,9 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
     <Card
       ref={cardRef}
       sx={{
-        minWidth: 320,
-        maxWidth: 370,
+        minWidth: isMobile ? 280 : 320,
+        maxWidth: isMobile ? 340 : 370,
+        width: isMobile ? 'calc(100vw - 48px)' : undefined,
         height: 'fit-content',
         display: 'flex',
         flexDirection: 'column',
@@ -189,7 +192,7 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
               fullWidth
             />
           ) : (
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.125rem' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: isMobile ? '1rem' : '1.125rem' }}>
               {list.title}
             </Typography>
           )
@@ -208,7 +211,7 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
       />
 
       {totalCount > 0 && (
-        <Box sx={{ px: 2, pb: 2 }}>
+        <Box sx={{ px: isMobile ? 1.5 : 2, pb: isMobile ? 1.5 : 2 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
               Прогресс
@@ -263,7 +266,7 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
               
             </Box>
           
-        <Box ref={tasksContainerRef} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1.5 }}>
+        <Box ref={tasksContainerRef} sx={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 1 : 1.5, mt: isMobile ? 1 : 1.5 }}>
           {sortedTasks.map((task) => (
             <TaskItem
               key={task.id}

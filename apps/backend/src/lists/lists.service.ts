@@ -35,18 +35,24 @@ export class ListsService {
       throw new NotFoundException('Page not found');
     }
 
-    // Get max order for new list
-    const maxOrder = await this.prisma.list.findFirst({
+    // Shift all existing lists by +100 to make room for the new one at order 0
+    const existingLists = await this.prisma.list.findMany({
       where: { pageId },
-      orderBy: { order: 'desc' },
-      select: { order: true },
+      select: { id: true, order: true },
     });
+
+    for (const list of existingLists) {
+      await this.prisma.list.update({
+        where: { id: list.id },
+        data: { order: list.order + 100 },
+      });
+    }
 
     return this.prisma.list.create({
       data: {
         title,
         pageId,
-        order: maxOrder ? maxOrder.order + 100 : 100,
+        order: 0,
       },
     });
   }
