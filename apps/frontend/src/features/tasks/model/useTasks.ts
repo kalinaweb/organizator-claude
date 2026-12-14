@@ -125,12 +125,21 @@ export const useTasks = (listId: string | null) => {
   };
 
   const reorderTask = async (id: string, listId: string, order: number) => {
+    
     try {
       if (isAuthenticated()) {
         const updated = await tasksApi.reorder(id, listId, order);
-        setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+        
+        setTasks((prev) => {
+          const existing = prev.find((t) => t.id === id);
+          if (!existing) return prev;
+          if (existing.listId !== listId) {
+            return prev.filter((t) => t.id !== id);
+          } 
+          return prev.map((t) => (t.id === id ? { ...t, listId, order } : t));
+        });
         return updated;
-      } else {
+      } else {        
         updateLocalTaskStorage(id, { listId, order });
         setTasks((prev) =>
           prev.map((t) =>
@@ -152,7 +161,7 @@ export const useTasks = (listId: string | null) => {
     }
   };
 
-  const resortTasks = async () => {
+  const resortTasks = async (listId: string | null) => {
     try {
       if (!listId) return;
       if (isAuthenticated()) {
@@ -191,5 +200,6 @@ export const useTasks = (listId: string | null) => {
     resortTasks,
     deleteTask,
     toggleTask,
+    setTasks,
   };
 };

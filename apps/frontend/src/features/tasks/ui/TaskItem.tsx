@@ -2,66 +2,22 @@
 
 import { Box, Checkbox, Typography, IconButton, TextField, Dialog, DialogTitle, DialogContent, DialogActions, Button, useTheme, useMediaQuery } from '@mui/material';
 import { Delete, Edit } from '@mui/icons-material';
-import { useState, useRef, useEffect } from 'react';
-import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
+import { useState } from 'react';
 import type { Task } from '@todo-app/shared';
 
 interface TaskItemProps {
   task: Task;
-  listId: string;
   onToggle: (completed: boolean) => void;
   onUpdate: (title: string, description?: string) => void;
   onDelete: () => void;
 }
 
-export const TaskItem = ({ task, listId, onToggle, onUpdate, onDelete }: TaskItemProps) => {
+export const TaskItem = ({ task, onToggle, onUpdate, onDelete }: TaskItemProps) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description || '');
-  const [isDragging, setIsDragging] = useState(false);
-
-  const ref = useRef<HTMLDivElement>(null!);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const cleanup = draggable({
-      element: el,
-      getInitialData: () => ({
-        task: {
-          listId,
-          taskId: task.id,
-          order: task.order,
-        },
-      }),
-      onDragStart: () => {        
-        setIsDragging(true);
-      },
-      onDrop: () => {
-        setIsDragging(false);
-      },
-    });
-
-    return cleanup;
-  }, [listId, task.id, task.order]);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const cleanup = dropTargetForElements({
-      element: el,
-      getData: () => ({ order: task.order }),
-      onDragEnter: () => {},
-      onDragLeave: () => {},
-      onDrop: () => {},
-    });
-
-    return cleanup;
-  }, [task.order]);
 
   const handleSave = () => {
     if (title.trim()) {
@@ -73,7 +29,7 @@ export const TaskItem = ({ task, listId, onToggle, onUpdate, onDelete }: TaskIte
   return (
     <>
       <Box
-        ref={ref}
+        data-task-id={task.id}
         data-order={task.order}
           sx={{
             display: 'flex',
@@ -85,8 +41,10 @@ export const TaskItem = ({ task, listId, onToggle, onUpdate, onDelete }: TaskIte
             border: '1px solid',
             borderColor: 'divider',
             transition: 'all 0.2s ease',
-            opacity: isDragging ? 0.5 : 1,
             cursor: 'grab',
+            '&.sortable-chosen': {
+              opacity: 0.5,
+            },
             '&:active': { cursor: 'grabbing' },
             '&:hover': {
               bgcolor: 'action.hover',
