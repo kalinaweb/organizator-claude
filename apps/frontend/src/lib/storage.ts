@@ -90,23 +90,17 @@ export function getLocalLists(pageId: string): LocalList[] {
 }
 
 export function createLocalList(title: string, pageId: string): LocalList {
-  const lists = getLocalLists(pageId);
-  const maxOrder = lists.reduce(
-    (max, l) => (l.order > max ? l.order : max),
-    0
-  );
-
   const list: LocalList = {
     localId: generateId(),
     title,
     pageId,
-    order: maxOrder + 1000,
+    order: 0,
     createdAt: now(),
     updatedAt: now(),
   };
 
   const allLists = getItem<LocalList>(STORAGE_KEYS.LISTS);
-  setItem(STORAGE_KEYS.LISTS, [...allLists, list]);
+  setItem(STORAGE_KEYS.LISTS, [list, ...allLists]);
   return list;
 }
 
@@ -177,9 +171,9 @@ export function createLocalTask(
 export function updateLocalTask(
   id: string,
   data: Partial<LocalTask>
-): void {
+): void {  
   const allTasks = getItem<LocalTask>(STORAGE_KEYS.TASKS);
-  const index = allTasks.findIndex((t) => t.localId === id);
+  const index = allTasks.findIndex((t) => t.localId === id);  
   if (index !== -1) {
     allTasks[index] = { ...allTasks[index], ...data, updatedAt: now() };
     setItem(STORAGE_KEYS.TASKS, allTasks);

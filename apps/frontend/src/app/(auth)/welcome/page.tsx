@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Box, Container, Typography, Button, TextField, Card, InputAdornment, IconButton, Alert, LinearProgress } from '@mui/material';
+import { Box, Container, Typography, Button, TextField, Card, InputAdornment, IconButton, Alert, LinearProgress, useMediaQuery, useTheme } from '@mui/material';
 import { CheckCircle, Email, Lock, Person, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { authApi } from '@/features/auth';
@@ -33,6 +33,8 @@ const features = [
 
 export default function WelcomePage() {
   const router = useRouter();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -159,10 +161,20 @@ export default function WelcomePage() {
         overflow: 'hidden',
       }}
     >
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1, py: 8 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: '80vh' }}>
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1, py: isMobile ? 4 : 8 }}>
+        <Box sx={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: isMobile ? 4 : 8, 
+          minHeight: isMobile ? 'auto' : '80vh',
+          flexDirection: isMobile ? 'column' : 'row',
+        }}>
           {/* Left side - Hero content */}
-          <Box sx={{ flex: 1, color: 'text.primary' }}>
+          <Box sx={{ 
+            flex: isMobile ? 'none' : 1, 
+            color: 'text.primary',
+            textAlign: isMobile ? 'center' : 'left',
+          }}>
             <Typography
               variant="h3"
               sx={{
@@ -183,21 +195,44 @@ export default function WelcomePage() {
                 opacity: 0.95,
                 fontWeight: 400,
                 lineHeight: 1.6,
+                fontSize: isMobile ? '1rem' : undefined,
               }}
             >
               Организуйте работу с помощью страниц, списков и задач.
               Следите за прогрессом в режиме реального времени.
             </Typography>
 
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box sx={{ 
+              display: 'flex', 
+              flexDirection: 'column', 
+              gap: isMobile ? 2 : 3,
+            }}>
               {features.map((feature, index) => (
-                <Box key={index} sx={{ display: 'flex', gap: 2 }}>
-                  <CheckCircle sx={{ fontSize: 28, flexShrink: 0 }} />
+                <Box key={index} sx={{ 
+                  display: 'flex', 
+                  flexDirection: isMobile ? 'column' : 'row',
+                  alignItems: isMobile ? 'center' : 'flex-start',
+                  gap: isMobile ? 1 : 1.5,
+                  textAlign: isMobile ? 'center' : 'left',
+                  px: isMobile ? 1 : 0,
+                }}>
+                  <CheckCircle sx={{ 
+                    fontSize: isMobile ? 32 : 28, 
+                    color: 'primary.main',
+                  }} />
                   <Box>
-                    <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>
+                    <Typography variant="h6" sx={{ 
+                      fontWeight: 600, 
+                      mb: 0.5,
+                      fontSize: isMobile ? '1rem' : '1rem',
+                    }}>
                       {feature.title}
                     </Typography>
-                    <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                    <Typography variant="body2" sx={{ 
+                      opacity: 0.9,
+                      fontSize: isMobile ? '0.875rem' : '0.9375rem',
+                      lineHeight: 1.4,
+                    }}>
                       {feature.description}
                     </Typography>
                   </Box>
@@ -207,11 +242,15 @@ export default function WelcomePage() {
           </Box>
 
           {/* Right side - Auth form */}
-          <Box sx={{ flex: '0 0 450px' }}>
+          <Box sx={{ 
+            flex: 'none', 
+            width: isMobile ? '100%' : '450px',
+            maxWidth: isMobile ? '100%' : 450,
+          }}>
             <Card
               sx={{
-                p: 4,
-                borderRadius: 4,
+                p: isMobile ? 3 : 4,
+                borderRadius: 3,
                 boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
               }}
             >
@@ -303,18 +342,23 @@ export default function WelcomePage() {
                 <Button
                   fullWidth
                   type="submit"
-                  variant="contained"
+                  variant="outlined"
                   size="large"
                   disabled={loading || syncing}
                   sx={{
-                    py: 1.5,
+                    py: isMobile ? 1.25 : 1.5,
                     fontWeight: 600,
                     fontSize: '1rem',
                     mb: 2,
-                    background: 'linear-gradient(135deg, #9ce1f8 0%, primary.main 100%)',
                     color: 'primary.contrastText',
+                    borderColor: 'primary.main',
+                    borderWidth: '2px',
+                    background: 'primary.main',
                     '&:hover': {
-                      background: 'linear-gradient(135deg, #8dd5ec 0%, primary.dark 100%)',
+                      borderColor: 'primary.main',
+                      borderWidth: '2px',
+                      background: 'transparent',
+                      color: 'primary.main',
                     },
                   }}
                 >
@@ -330,17 +374,19 @@ export default function WelcomePage() {
                     router.push('/');
                   }}
                   sx={{
-                    py: 1.5,
+                    py: isMobile ? 1.25 : 1.5,
                     fontWeight: 600,
                     fontSize: '1rem',
                     mb: 2,
-                    color: 'primary.main',
+                    color: 'primary.contrastText',
                     borderColor: 'primary.main',
                     borderWidth: '2px',
+                    background: 'primary.main',
                     '&:hover': {
-                      borderColor: 'primary.dark',
+                      borderColor: 'primary.main',
                       borderWidth: '2px',
-                      background: 'rgba(79, 159, 248, 0.08)',
+                      background: 'transparent',
+                      color: 'primary.main',
                     },
                   }}
                 >
@@ -356,7 +402,22 @@ export default function WelcomePage() {
                         setError('');
                         setFormData({ name: '', email: '', password: '' });
                       }}
-                      sx={{ fontWeight: 600, textTransform: 'none' }}
+                      size="small"
+                      sx={{ 
+                        fontWeight: 600, 
+                        textTransform: 'none',
+                        color: 'primary.contrastText',
+                        borderColor: 'primary.main',
+                        borderWidth: '2px',
+                        background: 'primary.main',
+                        px: 2,
+                        '&:hover': {
+                          borderColor: 'primary.main',
+                          borderWidth: '2px',
+                          background: 'transparent',
+                          color: 'primary.main',
+                        },
+                      }}
                     >
                       {isLogin ? 'Зарегистрироваться' : 'Войти'}
                     </Button>

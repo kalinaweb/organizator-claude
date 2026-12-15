@@ -1,6 +1,6 @@
 'use client';
 
-import { List, ListItem, ListItemButton, ListItemText, IconButton, Box, TextField, Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography } from '@mui/material';
+import { List, ListItem, ListItemButton, ListItemText, IconButton, Box, TextField, Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, useTheme, useMediaQuery } from '@mui/material';
 import { Delete, Edit, Add } from '@mui/icons-material';
 import { useState } from 'react';
 import type { Page, CreatePageDto, UpdatePageDto } from '@todo-app/shared';
@@ -22,6 +22,8 @@ export const PagesList = ({
   onUpdatePage,
   onDeletePage,
 }: PagesListProps) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -67,15 +69,16 @@ export const PagesList = ({
 
   return (
     <>
-      <Box sx={{ p: 2.5 }}>
+      <Box sx={{ p: isMobile ? 1.5 : 2.5 }}>
         <Button
           fullWidth
           variant="contained"
           startIcon={<Add />}
           onClick={() => setCreateDialogOpen(true)}
           sx={{
-            py: 1.25,
+            py: isMobile ? 1 : 1.25,
             fontWeight: 600,
+            fontSize: isMobile ? '0.875rem' : '0.9375rem',
             background: (t) => `linear-gradient(135deg, ${t.palette.primary.light} 0%, ${t.palette.primary.main} 100%)`,
             color: 'primary.contrastText',
           }}
@@ -84,7 +87,7 @@ export const PagesList = ({
         </Button>
       </Box>
 
-      <List sx={{ px: 1.5 }}>
+      <List sx={{ px: isMobile ? 1 : 1.5 }}>
         {pages.map((page) => (
           <ListItem
             key={page.id}
@@ -115,10 +118,11 @@ export const PagesList = ({
               }}
             >
               <ListItemText
+                sx={{paddingRight: '25px',}}
                 primary={page.title}
                 primaryTypographyProps={{
                   fontWeight: selectedPageId === page.id ? 600 : 500,
-                  fontSize: '0.9375rem',
+                  fontSize: isMobile ? '0.875rem' : '0.9375rem',
                 }}
               />
             </ListItemButton>
@@ -127,7 +131,14 @@ export const PagesList = ({
       </List>
 
       {/* Create Dialog */}
-      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)}>
+      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)}
+        PaperProps={{
+          sx: {
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+          },
+        }}
+      >
         <DialogTitle>Создать страницу</DialogTitle>
         <DialogContent>
           <TextField
@@ -150,7 +161,14 @@ export const PagesList = ({
       </Dialog>
 
       {/* Edit Dialog */}
-      <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)}>
+      <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)}
+        PaperProps={{
+          sx: {
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+          },
+        }}
+      >
         <DialogTitle>Редактировать страницу</DialogTitle>
         <DialogContent>
           <TextField
@@ -173,7 +191,14 @@ export const PagesList = ({
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
+      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}
+        PaperProps={{
+          sx: {
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+          },
+        }}
+      >
         <DialogTitle>Удалить страницу?</DialogTitle>
         <DialogContent>
           <Typography>

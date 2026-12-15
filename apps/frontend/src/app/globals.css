@@ -28,7 +28,56 @@ body {
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  -moz-osx-smoothing: grayscale;
   background: var(--color-background);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;  
+}
+
+.hamburger span.line {
+  display: block;
+  height: 3px;
+  width: 24px;
+  background-color: currentColor;
+  border-radius: 2px;
+  transition: 0.3s ease;
+}
+
+.hamburger.active span.line:nth-child(1) {
+  transform: translateY(7px) rotate(-45deg);
+}
+
+.hamburger.active span.line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.hamburger.active span.line:nth-child(3) {
+  transform: translateY(-7px) rotate(45deg);
+}
+
+/* SortableJS стили */
+.sortable-ghost {
+  opacity: 0.3;
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+
+.dark .sortable-ghost {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.sortable-chosen {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.sortable-drag {
+  opacity: 0.8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+}
+
+

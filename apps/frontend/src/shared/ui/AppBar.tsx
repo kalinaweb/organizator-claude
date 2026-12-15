@@ -1,8 +1,8 @@
 'use client';
 
-import { AppBar, Toolbar, Typography, Button, Box, IconButton, Menu, MenuItem, Avatar } from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Box, IconButton, Menu, MenuItem, Avatar, useTheme, useMediaQuery } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { AccountCircle, Logout, WbSunny, WbSunnyOutlined } from '@mui/icons-material';
+import { Menu as MenuIcon, AccountCircle, Logout, WbSunny, WbSunnyOutlined } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/features/auth';
 import { authApi } from '@/features/auth';
@@ -10,10 +10,18 @@ import { isAuthenticated, isLocalMode, logout, exitLocalMode } from '@/lib/auth'
 import { useThemeMode } from '@/app/providers';
 import type { User } from '@todo-app/shared';
 
-export const TopAppBar = () => {
+interface TopAppBarProps {
+  menuButton?: boolean;
+  onMenuClick?: () => void;
+  menuOpen?: boolean;
+}
+
+export const TopAppBar = ({ menuButton = false, onMenuClick, menuOpen }: TopAppBarProps) => {
   const router = useRouter();
   const { logout: authLogout } = useAuth();
   const { themeMode, toggleTheme } = useThemeMode();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [user, setUser] = useState<User | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [isAuth, setIsAuth] = useState(false);
@@ -64,12 +72,15 @@ export const TopAppBar = () => {
         borderColor: 'divider',
       }}
     >
-      <Toolbar sx={{ py: 1 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexGrow: 1 }}>
+      <Toolbar sx={{ 
+        py: isMobile ? 0.75 : 1,
+        px: isMobile ? 1.5 : 2,
+      }}>        
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: isMobile ? 0.75 : 0, flexGrow: 1, pt: 1.25 }}>
           <Box
             sx={{
-              width: 36,
-              height: 36,
+              width: isMobile ? 32 : 36,
+              height: isMobile ? 32 : 36,
               borderRadius: '10px',
               background: 'linear-gradient(135deg, primary.light 0%, primary.main 100%)',
               display: 'flex',
@@ -77,8 +88,15 @@ export const TopAppBar = () => {
               justifyContent: 'center',
             }}
           >
-            <Typography variant="h6" sx={{ color: 'primary.contrastText', fontWeight: 700, fontSize: '1.125rem' }}>
-              T
+            <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 700, fontSize: isMobile ? '1rem' : '1.125rem' }}>
+              <svg version="1.1" x="0px" y="0px" viewBox="0 0 60 60" width="35px" height="35px">              
+                <g>
+                  <path d="M52.2,30c0,12.1-9.9,21.9-22.2,21.9S7.8,42.1,7.8,30S17.7,8.1,30,8.1S52.2,17.9,52.2,30z" fill="none" stroke={theme.palette.text.primary} strokeWidth="5" />
+                  <polygon points="46.9,16.5 52.2,21.9 31.1,42.3 25.8,36.9" fill={theme.palette.text.primary} stroke={theme.palette.text.primary} strokeWidth="1" strokeMiterlimit= "4" />
+                  <polygon points="18.7,29.7 23.7,24.9 36,37.5 31,42.3" fill={theme.palette.text.primary} stroke={theme.palette.text.primary} strokeWidth="1" strokeMiterlimit= "4" />
+                </g>
+            </svg>
+
             </Typography>
           </Box>
           <Typography
@@ -87,14 +105,16 @@ export const TopAppBar = () => {
             sx={{
               fontWeight: 700,
               color: 'text.primary',
-              fontSize: '1.25rem',
+              fontSize: isMobile ? '1.125rem' : '1.25rem',
+              display: 'block',
             }}
           >
-            ОРГАНИЗАТОР
+            РГАНИЗАТОР
           </Typography>
         </Box>
+        
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: isMobile ? 0.5 : 1 }}>
           <IconButton onClick={toggleTheme} sx={{ color: 'text.secondary' }}>
             {themeMode === 'dark' ? <WbSunny /> : <WbSunnyOutlined />}
           </IconButton>
@@ -160,11 +180,22 @@ export const TopAppBar = () => {
                   color: 'primary.contrastText',
                 }}
               >
-                Зарегистрироваться
+                Войти
               </Button>
             )
           )}
         </Box>
+        {menuButton && onMenuClick && (
+          <IconButton
+            onClick={onMenuClick}
+            className={menuOpen ? 'hamburger active' : 'hamburger'}
+            sx={{ pr: 0, color: 'text.secondary' }}
+          >
+            <span className='line'></span> 
+            <span className='line'></span> 
+            <span className='line'></span>
+          </IconButton>
+        )}
       </Toolbar>
     </AppBar>
   );

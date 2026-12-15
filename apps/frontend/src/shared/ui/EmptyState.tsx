@@ -1,4 +1,4 @@
-import { Box, Typography, Button } from '@mui/material';
+import { Box, Typography, Button, useTheme, useMediaQuery } from '@mui/material';
 import { Add } from '@mui/icons-material';
 
 interface EmptyStateProps {
@@ -10,6 +10,9 @@ interface EmptyStateProps {
 }
 
 export const EmptyState = ({ title, description, actionLabel, onAction, icon }: EmptyStateProps) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  
   return (
     <Box
       sx={{
@@ -17,16 +20,16 @@ export const EmptyState = ({ title, description, actionLabel, onAction, icon }: 
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: 300,
-        p: 4,
+        minHeight: isMobile ? 200 : 300,
+        p: isMobile ? 2 : 4,
         textAlign: 'center',
       }}
     >
-      {icon && <Box sx={{ mb: 2, opacity: 0.5 }}>{icon}</Box>}
-      <Typography variant="h6" gutterBottom>
+      {icon && <Box sx={{ mb: isMobile ? 1.5 : 2, opacity: 0.5, transform: isMobile ? 'scale(0.7)' : 'scale(1)' }}>{icon}</Box>}
+      <Typography variant="h6" gutterBottom sx={{ fontSize: isMobile ? '1.125rem' : '1.25rem' }}>
         {title}
       </Typography>
-      <Typography variant="body2" color="text.secondary" gutterBottom>
+      <Typography variant="body2" color="text.secondary" gutterBottom sx={{ fontSize: isMobile ? '0.875rem' : '1rem' }}>
         {description}
       </Typography>
       {actionLabel && onAction && (

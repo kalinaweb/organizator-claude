@@ -1,12 +1,13 @@
 'use client';
 
-import { Card, CardHeader, CardContent, IconButton, Box, TextField, Button, Typography, ButtonGroup,InputBase  } from '@mui/material';
-import { Delete, Edit, Add } from '@mui/icons-material';
+import { Card, CardHeader, CardContent, IconButton, Box, TextField, Button, Typography, ButtonGroup, InputBase, useTheme, useMediaQuery } from '@mui/material';
+import { Delete, Edit } from '@mui/icons-material';
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
+import Sortable from 'sortablejs';
+import { ReactSortable } from "react-sortablejs";
 import { TaskItem } from '@/features/tasks/ui/TaskItem';
 import { useTasks } from '@/features/tasks';
-import type { List, Task, UpdateListDto } from '@todo-app/shared';
+import type { List, UpdateListDto } from '@todo-app/shared';
 
 interface ListCardProps {
   list: List;
@@ -18,120 +19,94 @@ interface ListCardProps {
 }
 
 export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetchSourceList, onRegisterTaskRefetch }: ListCardProps) => {
-  const { tasks, createTask, updateTask, deleteTask, toggleTask, reorderTask, resortTasks, refetch } = useTasks(list.id);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const { tasks, createTask, updateTask, deleteTask, toggleTask, reorderTask, resortTasks, refetch, setTasks } = useTasks(list.id);
 
   const sortedTasks = useMemo(() => [...tasks].sort((a, b) => a.order - b.order), [tasks]);
 
   // Регистрируем свой refetch в глобальной карте, чтобы другие ListCard могли рефетчить этот список
   useEffect(() => {
     onRegisterTaskRefetch?.(list.id, refetch);
-  }, [list.id, refetch, onRegisterTaskRefetch]);
+  }, [list.id, refetch, onRegisterTaskRefetch, onRefetch]);
 
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(list.title);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [isAddingTask, setIsAddingTask] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null!);
   const tasksContainerRef = useRef<HTMLDivElement>(null);
-  const currentDropTargetRef = useRef<HTMLElement | null>(null);
-  const sortedTasksRef = useRef<Task[]>([]);
   const resortTasksRef = useRef(resortTasks);
 
   useEffect(() => {
     setTitle(list.title);
   }, [list.title]);
 
-  // Держим ref в актуальном состоянии для замыкания drag-and-drop
-  useEffect(() => {
-    sortedTasksRef.current = sortedTasks;
-  }, [sortedTasks]);
-
   useEffect(() => {
     resortTasksRef.current = resortTasks;
   }, [resortTasks]);
 
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el) return;
 
-    const dropTargetCleanup = dropTargetForElements({
-      element: el,
-      getData: () => ({ listId: list.id }),
-      onDragEnter: () => {
-        setIsHovered(true);
-      },
-      onDragLeave: () => {
-        setIsHovered(false);
-      },
-      onDrop: async (event) => {
-        setIsHovered(false);
-        const data = event.source.data;
-        if ('task' in data) {
-          const taskData = data.task as { listId: string; taskId: string; order: number };
-          const targetElement = currentDropTargetRef.current;
-          const taskItem = targetElement?.closest('[data-order]') as HTMLElement | null;
-          const targetOrder = taskItem ? parseInt(taskItem.dataset.order!, 10) : null;
+  const handleEnd = async (evt: Sortable.SortableEvent) => {
 
-          // Ищем предыдущую задачу через ref (актуально внутри замыкания DnD)
-          let prevOrder = 0;
-          if (targetOrder !== null) {
-            const currentSorted = sortedTasksRef.current;
-            const targetIndex = currentSorted.findIndex(t => t.order === targetOrder);
-            if (targetIndex > 0) {
-              prevOrder = currentSorted[targetIndex - 1].order;
-            }
-          }
+    let isResort = false;
+    const taskId = evt.item.dataset.taskId;
+    if (!taskId) return;
 
-          // Вычисляем новый order: шаг 1000 даёт запас ~10 вставок между любыми двумя задачами
-          const ORDER_GAP = 1000;
-          let newOrder: number;
-          if (targetOrder !== null) {
-            // Вставляем между prevOrder и targetOrder
-            newOrder = Math.floor((prevOrder + targetOrder) / 2);
-          } else {
-            // В конец списка
-            newOrder = tasks.length > 0
-              ? Math.max(...tasks.map(t => t.order)) + ORDER_GAP
-              : ORDER_GAP;
-          }          
+    // The task is already in the DOM at its new position
+    const targetContainer = evt.to.parentNode as HTMLElement;
 
-          const sourceListId = taskData.listId;
-          const crossedLists = sourceListId !== list.id;
-          await reorderTask(taskData.taskId, list.id, newOrder);
-          // Resort целевого списка при перемещении между списками
-          if (crossedLists) {
-            await resortTasksRef.current();
-          }
-          // Resort как fallback если order уперся в низкий диапазон
-          else if (newOrder < 100) {
-            await resortTasksRef.current();
-          }
-          await refetch();
-          // Обновляем исходный список (бэкенд уже сделал resort при смене listId)
-          if (crossedLists) {
-            onRefetchSourceList?.(sourceListId);
-            onRefetch?.();
-          }
-        }
-      },
-    });
+    const targetListId = targetContainer.dataset.listId || list.id;
 
-    const monitorCleanup = monitorForElements({
-      onDrag: (args) => {
-        const location = args.location;
-        if (location.current.dropTargets[0]) {
-          currentDropTargetRef.current = location.current.dropTargets[0].element as HTMLElement;
-        }
-      },
-    });
+    const children = [...targetContainer.children[0].children] as HTMLElement[];
+    const taskEl = evt.item;
+    
+    if (!taskEl) return;
 
-    return () => {
-      dropTargetCleanup();
-      monitorCleanup();
-    };
-  }, [list.id, refetch, reorderTask, resortTasks, onRefetch, onRefetchSourceList]);
+    const insertIndex = evt.newIndex;
+    if (insertIndex == null) return;
+    const ORDER_GAP = 1000;
+    let newOrder: number;
+    
+    // Find real siblings (exclude the dragged element itself)
+    const prevSibling = children.slice(insertIndex - 1, insertIndex)[0] ?? null;
+    const nextSibling = children.slice(insertIndex, insertIndex + 1)[0] ?? null;
+
+    if (!prevSibling && !nextSibling) {      
+      newOrder = ORDER_GAP;
+    } else if (insertIndex == 0) { 
+      const rightOrder = children[0].dataset.order
+        ? parseInt(children[0].dataset.order, 10)
+        : ORDER_GAP;
+      // Если rightOrder слишком мал, деление даст значение ~1 — нужен ресорт      
+      if (rightOrder <= ORDER_GAP / 10) {        
+        isResort = true;
+      }        
+      newOrder = Math.max(1, Math.floor(rightOrder / 2));
+    } else if (!nextSibling) {
+      const leftOrder = prevSibling?.dataset.order
+        ? parseInt(prevSibling.dataset.order ?? '0', 10)
+        : 0;
+      newOrder = leftOrder + ORDER_GAP;
+    } else {
+      
+      const prevOrder = parseInt(prevSibling.dataset.order ?? '0', 10);
+      const nextOrder = parseInt(nextSibling.dataset.order ?? '0', 10);
+      newOrder = Math.floor((prevOrder + nextOrder) / 2);      
+    }
+    
+    taskEl.setAttribute("data-order", newOrder.toString())
+    await reorderTask(taskId, targetListId, newOrder);
+
+    if (isResort) {
+      console.log(isResort); 
+      await resortTasks(targetListId);
+      await refetch();
+    }
+    
+    onRefetchSourceList?.(targetListId);    
+  };
 
   const handleSaveTitle = () => {
     if (title.trim() && title !== list.title) {
@@ -156,18 +131,15 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
     <Card
       ref={cardRef}
       sx={{
-        minWidth: 320,
-        maxWidth: 370,
+        minWidth: isMobile ? 280 : 320,
+        maxWidth: isMobile ? 340 : 370,
+        width: isMobile ? 'calc(100vw - 48px)' : undefined,
         height: 'fit-content',
         display: 'flex',
         flexDirection: 'column',
         bgcolor: 'background.paper',
         transition: 'all 0.2s ease',
         border: '2px solid transparent',
-        ...(isHovered ? {
-          borderColor: 'primary.main',
-          boxShadow: '0px 8px 24px rgba(0, 188, 212, 0.15)',
-        } : {}),
         '&:hover': {
           boxShadow: '0px 8px 24px rgba(0, 0, 0, 0.1)',
         },
@@ -189,7 +161,7 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
               fullWidth
             />
           ) : (
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.125rem' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: isMobile ? '1rem' : '1.125rem' }}>
               {list.title}
             </Typography>
           )
@@ -208,7 +180,7 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
       />
 
       {totalCount > 0 && (
-        <Box sx={{ px: 2, pb: 2 }}>
+        <Box sx={{ px: isMobile ? 1.5 : 2, pb: isMobile ? 1.5 : 2 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
               Прогресс
@@ -239,44 +211,45 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
       )}
 
       <CardContent sx={{ flexGrow: 1, pt: 0 }}>
-        
-            <Box sx={{ display: 'flex', flexDirection: 'row', gap: 0, mt: 1 }}>
-              <ButtonGroup  sx={{ width: '100%', alignItems:' center', height: '39px' }} variant="contained" aria-label="Basic button group">
-                <InputBase                        
-                  size="small"
-                  placeholder="Добавить задачу"
-                  value={newTaskTitle}
-                  onChange={(e) => setNewTaskTitle(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleAddTask();
-                    if (e.key === 'Escape') setIsAddingTask(false);
-                  }}
-                  autoFocus
-                  fullWidth
-                />
-                <Box>
-                  <Button size="small" onClick={handleAddTask} variant="contained" sx={{ fontWeight: 600 }}>
-                    +
-                  </Button>                
-                </Box>
-              </ButtonGroup>
-              
-            </Box>
-          
-        <Box ref={tasksContainerRef} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1.5 }}>
-          {sortedTasks.map((task) => (
-            <TaskItem
-              key={task.id}
-              listId={list.id}
-              task={task}
-              onToggle={(completed) => toggleTask(task.id, completed)}
-              onUpdate={(title, description) => updateTask(task.id, { title, description })}
-              onDelete={() => deleteTask(task.id)}
-            />
-          ))}
 
-          
+        <Box sx={{ display: 'flex', flexDirection: 'row', gap: 0, mt: 1 }}>
+          <ButtonGroup sx={{ width: '100%', alignItems: ' center', height: '39px' }} variant="contained" aria-label="Basic button group">
+            <InputBase
+              size="small"
+              placeholder="Добавить задачу"
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleAddTask();
+                if (e.key === 'Escape') setIsAddingTask(false);
+              }}
+              autoFocus
+              fullWidth
+            />
+            <Box>
+              <Button size="small" onClick={handleAddTask} variant="contained" sx={{ fontWeight: 600 }}>
+                +
+              </Button>
+            </Box>
+          </ButtonGroup>
+
         </Box>
+
+        <Box ref={tasksContainerRef} data-list-id={list.id}>
+          <ReactSortable list={sortedTasks} setList={setTasks} group="lists" onEnd={handleEnd} style={{display: 'flex', flexDirection: 'column', gap: isMobile ? '0.5em' : '1em', marginTop: isMobile ? '0.5em' : '1em'}}>
+            {sortedTasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                onToggle={(completed) => toggleTask(task.id, completed)}
+                onUpdate={(title, description) => updateTask(task.id, { title, description })}
+                onDelete={() => deleteTask(task.id)}
+              />
+            ))}
+
+          </ReactSortable>
+        </Box>
+
       </CardContent>
     </Card>
   );

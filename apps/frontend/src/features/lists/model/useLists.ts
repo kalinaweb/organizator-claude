@@ -56,11 +56,11 @@ export const useLists = (pageId: string | null) => {
     try {
       if (isAuthenticated()) {
         const newList = await listsApi.create(dto);
-        setLists((prev) => [...prev, newList]);
+        setLists((prev) => [newList, ...prev]);
         return newList;
       } else {
         const newLocalList = createLocalListStorage(dto.title, dto.pageId);
-        setLists((prev) => [...prev, localListToDisplay(newLocalList)]);
+        setLists((prev) => [localListToDisplay(newLocalList), ...prev]);
         return localListToDisplay(newLocalList);
       }
     } catch (err: any) {

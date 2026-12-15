@@ -18,6 +18,7 @@
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,scss,md}\""
   },
   "devDependencies": {
+    "@types/sortablejs": "^1.15.9",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
     "@typescript-eslint/parser": "^6.0.0",
     "eslint": "^8.0.0",
@@ -25,10 +26,10 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
-    "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
     "@nestjs/config": "^12.0.0",
     "@nestjs/jwt": "^12.0.2",
     "bcryptjs": "^3.0.3",
-    "passport-jwt": "^4.0.1"
+    "passport-jwt": "^4.0.1",
+    "sortablejs": "^1.15.7"
   }
 }
