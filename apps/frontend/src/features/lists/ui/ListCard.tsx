@@ -38,7 +38,6 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
   const cardRef = useRef<HTMLDivElement>(null!);
   const tasksContainerRef = useRef<HTMLDivElement>(null);
   const resortTasksRef = useRef(resortTasks);
-  const sourceListIdRef = useRef(list.id);
 
   useEffect(() => {
     setTitle(list.title);
@@ -49,7 +48,7 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
   }, [resortTasks]);
 
 
-  const handleEnd = async (evt) => {
+  const handleEnd = async (evt: Sortable.SortableEvent) => {
 
     let isResort = false;
     const taskId = evt.item.dataset.taskId;
@@ -60,12 +59,13 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
 
     const targetListId = targetContainer.dataset.listId || list.id;
 
-    const children = [...targetContainer.children[0].children];
+    const children = [...targetContainer.children[0].children] as HTMLElement[];
     const taskEl = evt.item;
     
     if (!taskEl) return;
 
     const insertIndex = evt.newIndex;
+    if (insertIndex == null) return;
     const ORDER_GAP = 1000;
     let newOrder: number;
     
@@ -86,13 +86,13 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
       newOrder = Math.max(1, Math.floor(rightOrder / 2));
     } else if (!nextSibling) {
       const leftOrder = prevSibling?.dataset.order
-        ? parseInt(prevSibling.dataset.order, 10)
+        ? parseInt(prevSibling.dataset.order ?? '0', 10)
         : 0;
       newOrder = leftOrder + ORDER_GAP;
     } else {
       
-      const prevOrder = parseInt(prevSibling.dataset.order, 10);
-      const nextOrder = parseInt(nextSibling.dataset.order, 10);
+      const prevOrder = parseInt(prevSibling.dataset.order ?? '0', 10);
+      const nextOrder = parseInt(nextSibling.dataset.order ?? '0', 10);
       newOrder = Math.floor((prevOrder + nextOrder) / 2);      
     }
     
@@ -236,7 +236,7 @@ export const ListCard = ({ list, onUpdateList, onDeleteList, onRefetch, onRefetc
         </Box>
 
         <Box ref={tasksContainerRef} data-list-id={list.id}>
-          <ReactSortable list={sortedTasks} setList={setTasks} group="lists" onEnd={(evt: any) => handleEnd(evt)} style={{display: 'flex', flexDirection: 'column', gap: isMobile ? '0.5em' : '1em', marginTop: isMobile ? '0.5em' : '1em'}}>
+          <ReactSortable list={sortedTasks} setList={setTasks} group="lists" onEnd={handleEnd} style={{display: 'flex', flexDirection: 'column', gap: isMobile ? '0.5em' : '1em', marginTop: isMobile ? '0.5em' : '1em'}}>
             {sortedTasks.map((task) => (
               <TaskItem
                 key={task.id}
