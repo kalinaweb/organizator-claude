@@ -1,7 +1,7 @@
 # Организатор
 
 Монорепозиторий приложения "Организатор" с Next.js frontend и NestJS backend.
-[Посмотреть демо](https://organizator-front.layero.app/)
+[Посмотреть демо](https://organizator.layero.app/)
 
 ## Структура проекта
 
